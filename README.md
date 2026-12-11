@@ -1,12 +1,17 @@
-![uor-foundry: provisional UOR Foundation PNG, not approved project artwork](assets/readme-banner-PLACEHOLDER.png)
-
-*Illustrative placeholder pending brand review.*
+<picture>
+  <source srcset="assets/readme-banner.webp" type="image/webp">
+  <img src="assets/readme-banner.png" alt="UOR Foundry: Modeled organizations, with the UOR Foundation prism emblem and spectrum.">
+</picture>
 
 # UOR Foundry
 
-**A modeled organizational platform, distinct from the separate portal publication repository.** The model and requirements exist, but the functional platform is not accepted as complete.
+Organizations need a reliable way to manage people, permissions, shared work,
+and records without relying on a privileged pre-seeded account. UOR Foundry
+models that platform with verifiable application rules. The model and
+requirements exist, but the functional platform is not accepted as complete.
+Start with the evaluator path below; this is not a ready-to-install service.
 
-[Current status](#status) · [Product contract](SPEC.md) · [Implementation gaps](IMPLEMENTATION.md) · [Application evidence](APPLICATION-VERIFICATION.md) · [Portal publisher](https://github.com/UOR-Foundation/foundry-web) · [Repository policy](AGENTS.md)
+[Evaluate the project](#evaluate-the-project) · [Current status](#status) · [Product contract](SPEC.md) · [Implementation gaps](IMPLEMENTATION.md) · [Application evidence](APPLICATION-VERIFICATION.md) · [Portal publisher](https://github.com/UOR-Foundation/foundry-web) · [Repository policy](AGENTS.md)
 
 [![Product status: not yet accepted](https://img.shields.io/badge/product-not%20yet%20accepted-718096)](#status) [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT)
 
@@ -24,6 +29,24 @@ its artifacts against adopted standards. The required contract is [SPEC.md](SPEC
 verified and authorized portal release, then verifies its live deployment.
 It does not maintain another implementation of the platform or its services.
 Generic SDK capabilities belong upstream.
+
+## Evaluate the project
+
+No installation or account is required for this reading path.
+
+1. Open [SPEC.md](SPEC.md#initial-functional-release) and identify the five
+   required first-release capabilities.
+2. Compare them with [IMPLEMENTATION.md](IMPLEMENTATION.md#required-corrections).
+   It records which modeled or simulated behavior has not established real
+   multi-user service acceptance.
+3. Consult [APPLICATION-VERIFICATION.md](APPLICATION-VERIFICATION.md) for
+   historical evidence. Confirm the snapshot before using any reported result.
+
+A successful first evaluation distinguishes the intended functional release
+from the current bounded prototype and identifies the next acceptance work.
+Do not treat the prototype or historical test receipts as an accepted service.
+For developers with the exact locked SDK, `just vv` is the repository-wide
+verification gate, not a production installation or functional release receipt.
 
 ## Status
 
