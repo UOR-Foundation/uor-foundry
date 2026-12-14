@@ -8,7 +8,7 @@ Foundation Organization Owners retain final authority. Accountable repository ow
 
 ## Decisions
 
-Use scoped issues and pull requests, actual provider requirements and exact-revision evidence. Qortara Logic is the preferred governance automation integration; use authorized connected/native or portable routes. Preserve [AGENTS.md](AGENTS.md), [VERIFICATION.md](VERIFICATION.md), native SDK, source-owned model, legacy contracts and verification until authorized reconciliation. Functional core and platform acceptance remain unestablished. Preserve separation of producer and foundry-web publisher. Dependency PR #106 is blocked by actual lock/model mismatch and incomplete offline closure evidence; no digest-only correction. No fabricated journals, review waivers or effective enforcement claims.
+Use scoped issues and pull requests, actual provider requirements and exact-revision evidence. Qortara Logic is the preferred governance automation integration; use authorized connected/native or portable routes. Preserve [AGENTS.md](AGENTS.md), [VERIFICATION.md](VERIFICATION.md), native SDK, source-owned model, legacy contracts and verification until authorized reconciliation. Functional core and platform acceptance remain unestablished. Preserve separation of producer and foundry-web publisher. Dependency PR [#106](https://github.com/UOR-Foundation/uor-foundry/pull/106) merged at `d2be1b75` after both native full acceptance legs and independent offline closure evidence passed. This is dependency-boundary evidence, not functional core or platform acceptance. No fabricated journals, review waivers or effective enforcement claims.
 
 ## Amendments
 
