@@ -26,26 +26,46 @@ jobs:
           image=$(node -p 'JSON.parse(require("fs").readFileSync("prismpm.lock")).sdk_image')
           test "$image" = ghcr.io/uor-foundation/prismpm-sdk-candidate@sha256:60226bc791d4c0e5613402a6be7e63f4963d3faf7f327befcf56fc0e41d0ce21
           docker pull "$image"
+          # Keep the SDK entrypoint's writable Cargo environment in the same
+          # shell for acquisition and the subsequent network-isolated build.
           cid=$(docker run -d --network bridge --user "$(id -u):$(id -g)" \
             --cap-drop ALL --security-opt no-new-privileges \
             --volume "$PWD:$PWD" --workdir "$PWD" \
-            --env PRISMPM_EPHEMERAL_HOME=1 \
+            --env HOME=/tmp/prismpm-home --env PRISMPM_EPHEMERAL_HOME=1 \
             --tmpfs /tmp:rw,exec,nosuid,size=4g \
-            "$image" bash -c 'sleep infinity')
-          trap 'docker rm -f "$cid" >/dev/null' EXIT
-          docker exec "$cid" bash -euc 'just prepare; cargo deny --all-features check'
+            "$image" bash -euc '
+              test -w "${CARGO_HOME:-$HOME/.cargo}"
+              just prepare
+              cargo deny --all-features check
+              touch /tmp/closure-ready
+              for attempt in $(seq 1 120); do
+                test ! -f /tmp/closure-go || break
+                sleep 1
+              done
+              test -f /tmp/closure-go
+              node -e "if (Object.keys(require(\"os\").networkInterfaces()).some(x => x !== \"lo\")) process.exit(1)"
+              test ! -S /var/run/docker.sock
+              export CARGO_NET_OFFLINE=true
+              cargo metadata --locked --offline --format-version 1 >/tmp/closure-metadata.json
+              cargo test --locked --offline --workspace --no-run
+              digest=$(sha256sum Cargo.lock | cut -d" " -f1)
+              test "$digest" = a3f25520c6bed1d9f054bea626b2e07d275a4eb43d0677b42af9c1d2264b60c6
+              sed -i "s/^cargo_lock_digest = .*/cargo_lock_digest = \"sha256:$digest\"/" model/sdk_boundary.toml
+              just model-write
+              cargo test --locked --offline -p repo-conformance --test sdk_boundary
+              sha256sum Cargo.lock model/sdk_boundary.toml CONFORMANCE.md
+            ')
+          trap 'docker logs "$cid"; docker rm -f "$cid" >/dev/null' EXIT
+          for attempt in $(seq 1 1200); do
+            if docker exec "$cid" test -f /tmp/closure-ready; then break; fi
+            test "$(docker inspect --format '{{.State.Running}}' "$cid")" = true
+            sleep 1
+          done
+          docker exec "$cid" test -f /tmp/closure-ready
           docker network disconnect bridge "$cid"
           test "$(docker inspect --format '{{len .NetworkSettings.Networks}}' "$cid")" = 0
-          docker exec -e CARGO_NET_OFFLINE=true "$cid" bash -euc '
-            cargo metadata --locked --offline --format-version 1 >/tmp/closure-metadata.json
-            cargo test --locked --offline --workspace --no-run
-            digest=$(sha256sum Cargo.lock | cut -d" " -f1)
-            test "$digest" = a3f25520c6bed1d9f054bea626b2e07d275a4eb43d0677b42af9c1d2264b60c6
-            sed -i "s/^cargo_lock_digest = .*/cargo_lock_digest = \"sha256:$digest\"/" model/sdk_boundary.toml
-            just model-write
-            cargo test --locked --offline -p repo-conformance --test sdk_boundary
-            sha256sum Cargo.lock model/sdk_boundary.toml CONFORMANCE.md
-          '
+          docker exec "$cid" touch /tmp/closure-go
+          test "$(docker wait "$cid")" = 0
           git diff --check HEAD --
           git diff --name-only HEAD --
           git diff HEAD -- model/sdk_boundary.toml CONFORMANCE.md
